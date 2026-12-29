@@ -1,5 +1,12 @@
 # @biomejs/runtime
 
+## 2.6.13
+
+### Patch Changes
+
+- Updated dependencies [[`78c85ff`](https://github.com/biomejs/biome/commit/78c85ff5c9fe704dc8aff1b96b05d9dcd85408a9), [`e5076ae`](https://github.com/biomejs/biome/commit/e5076ae3f9275792a6420761d5579d499059eeb6), [`9d40061`](https://github.com/biomejs/biome/commit/9d40061188820ff128565f6cddddd88249a17b51), [`2150a99`](https://github.com/biomejs/biome/commit/2150a992ba7a7452127862b5fc76fe57d1d04cf1), [`00ec5c4`](https://github.com/biomejs/biome/commit/00ec5c4eceb23efe0cd155284ae93d5e8a77ed7d), [`40eebef`](https://github.com/biomejs/biome/commit/40eebefe75b96de781964dbaa7d2c1f048fde182), [`198d049`](https://github.com/biomejs/biome/commit/198d04927fe0f6ccf258aebeeeb4388dd77ae423), [`5fa1372`](https://github.com/biomejs/biome/commit/5fa13724e17153f654b5a1f16240ec7a762b7e00), [`fe18712`](https://github.com/biomejs/biome/commit/fe187124fb362f8e52a74609199a9f3b736f55ec), [`21aa8d2`](https://github.com/biomejs/biome/commit/21aa8d232fdd2a8682686554a1b68e7fe98a7c4f), [`f809dd6`](https://github.com/biomejs/biome/commit/f809dd686078ebf4fbfb9c29646824f60687e73d), [`e5076ae`](https://github.com/biomejs/biome/commit/e5076ae3f9275792a6420761d5579d499059eeb6), [`ed72e2e`](https://github.com/biomejs/biome/commit/ed72e2e3a04afe5f11da2b64a02cdf879eeb716d), [`5eebad4`](https://github.com/biomejs/biome/commit/5eebad4749150890a4b73a7d4e4c7c9becfd85bc), [`62f721a`](https://github.com/biomejs/biome/commit/62f721a3308930701727f1be78b2aad7d45b0921), [`55e266c`](https://github.com/biomejs/biome/commit/55e266c1ea63ebae49897ad83f70371a3f87f819)]:
+  - @biomejs/biome@2.6.13
+
 ## 2.6.12
 
 ### Patch Changes

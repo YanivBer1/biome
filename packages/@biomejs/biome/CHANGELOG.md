@@ -1,5 +1,86 @@
 # @biomejs/biome
 
+## 2.6.13
+
+### Patch Changes
+
+- [#13679](https://github.com/biomejs/biome/pull/13679) [`78c85ff`](https://github.com/biomejs/biome/commit/78c85ff5c9fe704dc8aff1b96b05d9dcd85408a9) Thanks [@Netail](https://github.com/Netail)! - Added the nursery rule [`noGithubActionsWorkflowWildcardPermissions`](https://biomejs.dev/linter/rules/no-github-actions-workflow-wildcard-permissions/), which disallows wildcard permissions (`write-all` & `read-all`) in a GitHub Actions workflow.
+  
+  ```yaml
+  # The workflow uses wildcard permissions.
+  name: CI
+  on: push
+  permissions: write-all
+  jobs:
+    build:
+      name: Build
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v4
+  ```
+
+- [#13794](https://github.com/biomejs/biome/pull/13794) [`e5076ae`](https://github.com/biomejs/biome/commit/e5076ae3f9275792a6420761d5579d499059eeb6) Thanks [@ematipico](https://github.com/ematipico)! - Fixed a bug where the editor didn't react to changes in the files listed in [`extends`](https://biomejs.dev/reference/configuration/#extends). Biome now reloads the configuration when one of these files changes, except for the files inside `node_modules`.
+
+- [#13871](https://github.com/biomejs/biome/pull/13871) [`9d40061`](https://github.com/biomejs/biome/commit/9d40061188820ff128565f6cddddd88249a17b51) Thanks [@vgerasymenko](https://github.com/vgerasymenko)! - Fixed an issue on Windows where Biome started several `biome.exe` server processes when the first one was slow to start. Biome now starts one and waits for it.
+
+- [#13873](https://github.com/biomejs/biome/pull/13873) [`2150a99`](https://github.com/biomejs/biome/commit/2150a992ba7a7452127862b5fc76fe57d1d04cf1) Thanks [@JohnAdib](https://github.com/JohnAdib)! - Fixed `biome check` and `biome ci` ignoring `--only` and `--skip` when deciding whether to scan the project. For example, `biome check --only=suspicious/noImportCycles` now reports import cycles, and skipping the only enabled project rule no longer triggers a project scan.
+
+- [#13874](https://github.com/biomejs/biome/pull/13874) [`00ec5c4`](https://github.com/biomejs/biome/commit/00ec5c4eceb23efe0cd155284ae93d5e8a77ed7d) Thanks [@JohnAdib](https://github.com/JohnAdib)! - Improved the performance of `noImportCycles` for modules with many imports.
+
+- [#13853](https://github.com/biomejs/biome/pull/13853) [`40eebef`](https://github.com/biomejs/biome/commit/40eebefe75b96de781964dbaa7d2c1f048fde182) Thanks [@bonchevskyi](https://github.com/bonchevskyi)! - Added the nursery rule [`noUnknownMediaFeatureValue`](https://biomejs.dev/linter/rules/no-unknown-media-feature-value/), which disallows values that a CSS media feature does not accept.
+  
+  ```css
+  @media (hover: pointer) {}
+  @media (min-width: 768) {}
+  ```
+
+- [#13095](https://github.com/biomejs/biome/pull/13095) [`198d049`](https://github.com/biomejs/biome/commit/198d04927fe0f6ccf258aebeeeb4388dd77ae423) Thanks [@vibbix](https://github.com/vibbix)! - Fixed [#13078](https://github.com/biomejs/biome/issues/13078): [`noUnusedClasses`](https://biomejs.dev/linter/rules/no-unused-classes/) and [`noUndeclaredClasses`](https://biomejs.dev/linter/rules/no-undeclared-classes/) now decode CSS escapes in class selectors. A selector such as `.foo\+bar` now matches `class="foo+bar"`, so neither rule reports it anymore. `noUndeclaredClasses` also no longer misses classes defined in separate `<style>` blocks at the same position within each block.
+
+- [#12729](https://github.com/biomejs/biome/pull/12729) [`5fa1372`](https://github.com/biomejs/biome/commit/5fa13724e17153f654b5a1f16240ec7a762b7e00) Thanks [@atharv1205](https://github.com/atharv1205)! - Fixed [#12372](https://github.com/biomejs/biome/issues/12372): [`useArrowFunction`](https://biomejs.dev/linter/rules/use-arrow-function/) no longer reports a function expression assigned to a variable when the variable is used in a way that needs a `prototype`: `f.prototype`, `new f()`, `extends f`, or `instanceof f`. Arrow functions don't have a `prototype`, so the safe fix changed the behavior of code such as the following:
+  
+  ```js
+  const f = function () {};
+  console.log(f.prototype.toString());
+  ```
+
+- [#13260](https://github.com/biomejs/biome/pull/13260) [`fe18712`](https://github.com/biomejs/biome/commit/fe187124fb362f8e52a74609199a9f3b736f55ec) Thanks [@pkallos](https://github.com/pkallos)! - Fixed [`useNullishCoalescing`](https://biomejs.dev/linter/rules/use-nullish-coalescing/) to recognize the checks it reports through optional chaining, bracket access, parentheses, and type assertions, such as `a?.b != null ? a.b : c`, to skip subjects that contain a call, and to withhold fixes that would drop comments or break the code.
+
+- [#13861](https://github.com/biomejs/biome/pull/13861) [`21aa8d2`](https://github.com/biomejs/biome/commit/21aa8d232fdd2a8682686554a1b68e7fe98a7c4f) Thanks [@lm1sz](https://github.com/lm1sz)! - Fixed [#13741](https://github.com/biomejs/biome/issues/13741). The [`useConsistentTypeDefinitions`](https://biomejs.dev/linter/rules/use-consistent-type-definitions/) fix now preserves comments when converting type aliases to interfaces and keeps the opening brace outside line comments.
+
+- [#13758](https://github.com/biomejs/biome/pull/13758) [`f809dd6`](https://github.com/biomejs/biome/commit/f809dd686078ebf4fbfb9c29646824f60687e73d) Thanks [@dyc3](https://github.com/dyc3)! - Fixed [#13751](https://github.com/biomejs/biome/issues/13751) where the [`useTailwindSortedClasses`](https://biomejs.dev/linter/rules/use-tailwind-sorted-classes/) fix removed spaces between class names in strings joined with `+`. For example, it now sorts `"px-2 p-4 " + className` to `"p-4 px-2 " + className`.
+
+- [#13794](https://github.com/biomejs/biome/pull/13794) [`e5076ae`](https://github.com/biomejs/biome/commit/e5076ae3f9275792a6420761d5579d499059eeb6) Thanks [@ematipico](https://github.com/ematipico)! - Fixed a bug where the editor kept using the options of a section that was removed from the configuration file. For example, after removing `formatter` from `biome.json`, Biome now formats files with the default options without restarting the editor.
+
+- [#13870](https://github.com/biomejs/biome/pull/13870) [`ed72e2e`](https://github.com/biomejs/biome/commit/ed72e2e3a04afe5f11da2b64a02cdf879eeb716d) Thanks [@vgerasymenko](https://github.com/vgerasymenko)! - Fixed [#13869](https://github.com/biomejs/biome/issues/13869): on Windows, Biome no longer leaves `biome.exe` processes running after the editor closes.
+
+- [#13857](https://github.com/biomejs/biome/pull/13857) [`5eebad4`](https://github.com/biomejs/biome/commit/5eebad4749150890a4b73a7d4e4c7c9becfd85bc) Thanks [@dyc3](https://github.com/dyc3)! - Fixed `biome migrate eslint` and `biome migrate stylelint` failing to load `extends` entries that contain a single quote. Biome now passes these entries to Node.js as data instead of evaluating them as JavaScript.
+
+- [#12975](https://github.com/biomejs/biome/pull/12975) [`62f721a`](https://github.com/biomejs/biome/commit/62f721a3308930701727f1be78b2aad7d45b0921) Thanks [@vibbix](https://github.com/vibbix)! - Fixed [`useLayeredStyles`](https://biomejs.dev/linter/rules/use-layered-styles/) reporting style rules in SCSS mixin bodies, which take their cascade layer from where the mixin is included. The following code is now valid:
+  
+  ```scss
+  @mixin card {
+    .card {
+      color: red;
+    }
+  }
+  
+  @layer base {
+    @include card;
+  }
+  ```
+  
+  Instead, the rule reports an `@include` outside a cascade layer when the mixin emits a style rule outside a cascade layer, directly or through the mixins it includes. Only mixins from the same file are checked.
+
+- [#13025](https://github.com/biomejs/biome/pull/13025) [`55e266c`](https://github.com/biomejs/biome/commit/55e266c1ea63ebae49897ad83f70371a3f87f819) Thanks [@vibbix](https://github.com/vibbix)! - Fixed [#13024](https://github.com/biomejs/biome/issues/13024): the formatter no longer breaks the line right after `@return`, `@debug`, `@warn` and `@error` when their comma-separated value doesn't fit. The first item stays on the keyword's line and the remaining items fill the indented lines below, as Prettier does for `@return` and `@debug`.
+  
+  ```diff
+  - @return
+  - 	aaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbb,
+  - 	cccccccccccccccccccccccc dddddddddddddddddddddd;
+  + @return aaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbb,
+  + 	cccccccccccccccccccccccc dddddddddddddddddddddd;
+  ```
+
 ## 2.6.12
 
 ### Patch Changes
