@@ -6,10 +6,11 @@ use biome_console::markup;
 use biome_js_factory::make;
 use biome_js_syntax::{
     AnyJsArrowFunctionParameters, AnyJsBinding, AnyJsBindingPattern, AnyJsExpression,
-    AnyJsFunctionBody, AnyJsStatement, JsFunctionBody, JsSyntaxToken, JsVariableDeclaration,
+    AnyJsFunctionBody, AnyJsStatement, JsArrowFunctionExpression, JsFunctionBody, JsSyntaxToken,
+    JsVariableDeclaration,
     JsVariableStatement, T,
 };
-use biome_rowan::{AstNode, AstSeparatedList, BatchMutationExt, TextRange};
+use biome_rowan::{AstNode, AstSeparatedList, BatchMutationExt, TextRange, TriviaPieceKind};
 use biome_rule_options::use_react_function_component_definition::{
     ComponentDefinitionStyle, UseReactFunctionComponentDefinitionOptions,
 };
@@ -278,7 +279,7 @@ impl Rule for UseReactFunctionComponentDefinition {
                         let func_body = match body {
                             AnyJsFunctionBody::JsFunctionBody(block) => block,
                             AnyJsFunctionBody::AnyJsExpression(ref expr) => {
-                                arrow_expr_body_to_function_body(expr)?
+                                arrow_expr_body_to_function_body(arrow, expr)?
                             }
                         };
                         (
@@ -474,7 +475,7 @@ impl Rule for UseReactFunctionComponentDefinition {
                     let func_body = match body {
                         AnyJsFunctionBody::JsFunctionBody(block) => block,
                         AnyJsFunctionBody::AnyJsExpression(ref expr) => {
-                            arrow_expr_body_to_function_body(expr)?
+                            arrow_expr_body_to_function_body(&arrow, expr)?
                         }
                     };
 
@@ -583,13 +584,52 @@ fn make_const_variable_statement(
 }
 
 /// Wraps an arrow function expression body in a block body with a `return` statement.
-fn arrow_expr_body_to_function_body(expr: &AnyJsExpression) -> Option<JsFunctionBody> {
-    let expr_to_return = if let Some(paren_expr) = expr.as_js_parenthesized_expression() {
-        paren_expr.expression().ok()?
-    } else {
-        expr.clone()
-    };
-    let return_stmt = make::js_return_statement(make::token(T![return]).with_trailing_space())
+///
+/// Parentheses around the body are kept, so comments and line breaks inside them
+/// stay between the parentheses. Comments and line breaks between `=>` and the body
+/// would otherwise end up between `return` and its argument, where a line break
+/// makes ASI turn the statement into `return;`. They are moved before `return` instead.
+fn arrow_expr_body_to_function_body(
+    arrow: &JsArrowFunctionExpression,
+    expr: &AnyJsExpression,
+) -> Option<JsFunctionBody> {
+    let mut comments_before_return = Vec::new();
+    let mut line_break_before_body = false;
+
+    // Trivia between `=>` and the body: trailing trivia of `=>`, then leading trivia of the body.
+    let arrow_trailing = arrow.fat_arrow_token().ok()?;
+    let body_leading = expr.syntax().first_token()?;
+    for piece in arrow_trailing
+        .trailing_trivia()
+        .pieces()
+        .chain(body_leading.leading_trivia().pieces())
+    {
+        let kind = piece.kind();
+        if kind.is_comment() {
+            comments_before_return.push((kind, piece.text().to_string()));
+        }
+        if kind.is_newline() || kind.is_multiline_comment() {
+            line_break_before_body = true;
+        }
+    }
+
+    let mut expr_to_return = expr.clone();
+    if line_break_before_body || !comments_before_return.is_empty() {
+        expr_to_return = expr_to_return.trim_leading_trivia()?;
+    }
+
+    let mut return_token = make::token(T![return]).with_trailing_space();
+    if !comments_before_return.is_empty() {
+        let mut trivia = vec![(TriviaPieceKind::Newline, "\n".to_string())];
+        for (kind, text) in comments_before_return {
+            trivia.push((kind, text));
+            trivia.push((TriviaPieceKind::Newline, "\n".to_string()));
+        }
+        return_token =
+            return_token.with_leading_trivia(trivia.iter().map(|(kind, text)| (*kind, text.as_str())));
+    }
+
+    let return_stmt = make::js_return_statement(return_token)
         .with_argument(expr_to_return)
         .with_semicolon_token(make::token(T![;]))
         .build();

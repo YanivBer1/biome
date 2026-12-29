@@ -1,0 +1,378 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: invalidCommentAfterParen.jsx
+---
+# Input
+```jsx
+/* should generate diagnostics */
+const Greeting = () => (
+  // Shown on the home page
+  <p>Hello</p>
+);
+
+const SameLineComment = () => ( // Shown on the home page
+  <p>Hello</p>
+);
+
+const BlockComment = () => (
+  /* Shown on the home page */
+  <p>Hello</p>
+);
+
+const CommentBeforeParen = () => // Shown on the home page
+  (
+    <p>Hello</p>
+  );
+
+const MultilineNoComment = () => (
+  <p>Hello</p>
+);
+
+const NestedParens = () => ((
+  // nested
+  <p>Hello</p>
+));
+
+const ObjectReturn = () => (
+  // object
+  { a: <p>Hello</p> }
+);
+
+const NewlineNoParen = () =>
+  <p>Hello</p>;
+
+const CommentNoParen = () => // c
+  <p>Hello</p>;
+
+const SameLineParen = () => (<p>Hello</p>);
+
+```
+
+# Diagnostics
+```
+invalidCommentAfterParen.jsx:2:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component Greeting is defined as an arrow function.
+  
+    1 │ /* should generate diagnostics */
+  > 2 │ const Greeting = () => (
+      │       ^^^^^^^^
+    3 │   // Shown on the home page
+    4 │   <p>Hello</p>
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function declaration or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function declaration for this component.
+  
+     1  1 │   /* should generate diagnostics */
+     2    │ - const·Greeting·=·()·=>·(
+        2 │ + function·Greeting·()·{·return·(
+     3  3 │     // Shown on the home page
+     4  4 │     <p>Hello</p>
+     5    │ - );
+        5 │ + );·}
+     6  6 │   
+     7  7 │   const SameLineComment = () => ( // Shown on the home page
+  
+
+```
+
+```
+invalidCommentAfterParen.jsx:7:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component SameLineComment is defined as an arrow function.
+  
+    5 │ );
+    6 │ 
+  > 7 │ const SameLineComment = () => ( // Shown on the home page
+      │       ^^^^^^^^^^^^^^^
+    8 │   <p>Hello</p>
+    9 │ );
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function declaration or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function declaration for this component.
+  
+     5  5 │   );
+     6  6 │   
+     7    │ - const·SameLineComment·=·()·=>·(·//·Shown·on·the·home·page
+        7 │ + function·SameLineComment·()·{·return·(·//·Shown·on·the·home·page
+     8  8 │     <p>Hello</p>
+     9    │ - );
+        9 │ + );·}
+    10 10 │   
+    11 11 │   const BlockComment = () => (
+  
+
+```
+
+```
+invalidCommentAfterParen.jsx:11:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component BlockComment is defined as an arrow function.
+  
+     9 │ );
+    10 │ 
+  > 11 │ const BlockComment = () => (
+       │       ^^^^^^^^^^^^
+    12 │   /* Shown on the home page */
+    13 │   <p>Hello</p>
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function declaration or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function declaration for this component.
+  
+     9  9 │   );
+    10 10 │   
+    11    │ - const·BlockComment·=·()·=>·(
+       11 │ + function·BlockComment·()·{·return·(
+    12 12 │     /* Shown on the home page */
+    13 13 │     <p>Hello</p>
+    14    │ - );
+       14 │ + );·}
+    15 15 │   
+    16 16 │   const CommentBeforeParen = () => // Shown on the home page
+  
+
+```
+
+```
+invalidCommentAfterParen.jsx:16:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component CommentBeforeParen is defined as an arrow function.
+  
+    14 │ );
+    15 │ 
+  > 16 │ const CommentBeforeParen = () => // Shown on the home page
+       │       ^^^^^^^^^^^^^^^^^^
+    17 │   (
+    18 │     <p>Hello</p>
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function declaration or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function declaration for this component.
+  
+    14 14 │   );
+    15 15 │   
+    16    │ - const·CommentBeforeParen·=·()·=>·//·Shown·on·the·home·page
+    17    │ - ··(
+       16 │ + function·CommentBeforeParen·()·{·
+       17 │ + //·Shown·on·the·home·page
+       18 │ + return·(
+    18 19 │       <p>Hello</p>
+    19    │ - ··);
+       20 │ + ··);·}
+    20 21 │   
+    21 22 │   const MultilineNoComment = () => (
+  
+
+```
+
+```
+invalidCommentAfterParen.jsx:21:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component MultilineNoComment is defined as an arrow function.
+  
+    19 │   );
+    20 │ 
+  > 21 │ const MultilineNoComment = () => (
+       │       ^^^^^^^^^^^^^^^^^^
+    22 │   <p>Hello</p>
+    23 │ );
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function declaration or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function declaration for this component.
+  
+    19 19 │     );
+    20 20 │   
+    21    │ - const·MultilineNoComment·=·()·=>·(
+       21 │ + function·MultilineNoComment·()·{·return·(
+    22 22 │     <p>Hello</p>
+    23    │ - );
+       23 │ + );·}
+    24 24 │   
+    25 25 │   const NestedParens = () => ((
+  
+
+```
+
+```
+invalidCommentAfterParen.jsx:25:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component NestedParens is defined as an arrow function.
+  
+    23 │ );
+    24 │ 
+  > 25 │ const NestedParens = () => ((
+       │       ^^^^^^^^^^^^
+    26 │   // nested
+    27 │   <p>Hello</p>
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function declaration or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function declaration for this component.
+  
+    23 23 │   );
+    24 24 │   
+    25    │ - const·NestedParens·=·()·=>·((
+       25 │ + function·NestedParens·()·{·return·((
+    26 26 │     // nested
+    27 27 │     <p>Hello</p>
+    28    │ - ));
+       28 │ + ));·}
+    29 29 │   
+    30 30 │   const ObjectReturn = () => (
+  
+
+```
+
+```
+invalidCommentAfterParen.jsx:30:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component ObjectReturn is defined as an arrow function.
+  
+    28 │ ));
+    29 │ 
+  > 30 │ const ObjectReturn = () => (
+       │       ^^^^^^^^^^^^
+    31 │   // object
+    32 │   { a: <p>Hello</p> }
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function declaration or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function declaration for this component.
+  
+    28 28 │   ));
+    29 29 │   
+    30    │ - const·ObjectReturn·=·()·=>·(
+       30 │ + function·ObjectReturn·()·{·return·(
+    31 31 │     // object
+    32 32 │     { a: <p>Hello</p> }
+    33    │ - );
+       33 │ + );·}
+    34 34 │   
+    35 35 │   const NewlineNoParen = () =>
+  
+
+```
+
+```
+invalidCommentAfterParen.jsx:35:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component NewlineNoParen is defined as an arrow function.
+  
+    33 │ );
+    34 │ 
+  > 35 │ const NewlineNoParen = () =>
+       │       ^^^^^^^^^^^^^^
+    36 │   <p>Hello</p>;
+    37 │ 
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function declaration or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function declaration for this component.
+  
+    33 33 │   );
+    34 34 │   
+    35    │ - const·NewlineNoParen·=·()·=>
+    36    │ - ··<p>Hello</p>;
+       35 │ + function·NewlineNoParen·()·{·return·<p>Hello</p>;·}
+    37 36 │   
+    38 37 │   const CommentNoParen = () => // c
+  
+
+```
+
+```
+invalidCommentAfterParen.jsx:38:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component CommentNoParen is defined as an arrow function.
+  
+    36 │   <p>Hello</p>;
+    37 │ 
+  > 38 │ const CommentNoParen = () => // c
+       │       ^^^^^^^^^^^^^^
+    39 │   <p>Hello</p>;
+    40 │ 
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function declaration or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function declaration for this component.
+  
+    36 36 │     <p>Hello</p>;
+    37 37 │   
+    38    │ - const·CommentNoParen·=·()·=>·//·c
+    39    │ - ··<p>Hello</p>;
+       38 │ + function·CommentNoParen·()·{·
+       39 │ + //·c
+       40 │ + return·<p>Hello</p>;·}
+    40 41 │   
+    41 42 │   const SameLineParen = () => (<p>Hello</p>);
+  
+
+```
+
+```
+invalidCommentAfterParen.jsx:41:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component SameLineParen is defined as an arrow function.
+  
+    39 │   <p>Hello</p>;
+    40 │ 
+  > 41 │ const SameLineParen = () => (<p>Hello</p>);
+       │       ^^^^^^^^^^^^^
+    42 │ 
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function declaration or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function declaration for this component.
+  
+    39 39 │     <p>Hello</p>;
+    40 40 │   
+    41    │ - const·SameLineParen·=·()·=>·(<p>Hello</p>);
+       41 │ + function·SameLineParen·()·{·return·(<p>Hello</p>);·}
+    42 42 │   
+  
+
+```

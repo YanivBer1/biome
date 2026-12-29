@@ -1,0 +1,196 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: invalidCommentAfterParen.jsx
+---
+# Input
+```jsx
+/* should generate diagnostics */
+const Greeting = () => (
+  // Shown on the home page
+  <p>Hello</p>
+);
+
+const SameLineComment = () => ( // Shown on the home page
+  <p>Hello</p>
+);
+
+const CommentBeforeParen = () => // Shown on the home page
+  (
+    <p>Hello</p>
+  );
+
+const ObjectReturn = () => (
+  // object
+  { a: <p>Hello</p> }
+);
+
+const NewlineNoParen = () =>
+  <p>Hello</p>;
+
+```
+
+# Diagnostics
+```
+invalidCommentAfterParen.jsx:2:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component Greeting is defined as an arrow function.
+  
+    1 │ /* should generate diagnostics */
+  > 2 │ const Greeting = () => (
+      │       ^^^^^^^^
+    3 │   // Shown on the home page
+    4 │   <p>Hello</p>
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function expression or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function expression for this component.
+  
+     1  1 │   /* should generate diagnostics */
+     2    │ - const·Greeting·=·()·=>·(
+        2 │ + const·Greeting·=·function·()·{·return·(
+     3  3 │     // Shown on the home page
+     4  4 │     <p>Hello</p>
+     5    │ - );
+        5 │ + );·};
+     6  6 │   
+     7  7 │   const SameLineComment = () => ( // Shown on the home page
+  
+
+```
+
+```
+invalidCommentAfterParen.jsx:7:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component SameLineComment is defined as an arrow function.
+  
+    5 │ );
+    6 │ 
+  > 7 │ const SameLineComment = () => ( // Shown on the home page
+      │       ^^^^^^^^^^^^^^^
+    8 │   <p>Hello</p>
+    9 │ );
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function expression or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function expression for this component.
+  
+     5  5 │   );
+     6  6 │   
+     7    │ - const·SameLineComment·=·()·=>·(·//·Shown·on·the·home·page
+        7 │ + const·SameLineComment·=·function·()·{·return·(·//·Shown·on·the·home·page
+     8  8 │     <p>Hello</p>
+     9    │ - );
+        9 │ + );·};
+    10 10 │   
+    11 11 │   const CommentBeforeParen = () => // Shown on the home page
+  
+
+```
+
+```
+invalidCommentAfterParen.jsx:11:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component CommentBeforeParen is defined as an arrow function.
+  
+     9 │ );
+    10 │ 
+  > 11 │ const CommentBeforeParen = () => // Shown on the home page
+       │       ^^^^^^^^^^^^^^^^^^
+    12 │   (
+    13 │     <p>Hello</p>
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function expression or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function expression for this component.
+  
+     9  9 │   );
+    10 10 │   
+    11    │ - const·CommentBeforeParen·=·()·=>·//·Shown·on·the·home·page
+    12    │ - ··(
+       11 │ + const·CommentBeforeParen·=·function·()·{·
+       12 │ + //·Shown·on·the·home·page
+       13 │ + return·(
+    13 14 │       <p>Hello</p>
+    14    │ - ··);
+       15 │ + ··);·};
+    15 16 │   
+    16 17 │   const ObjectReturn = () => (
+  
+
+```
+
+```
+invalidCommentAfterParen.jsx:16:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component ObjectReturn is defined as an arrow function.
+  
+    14 │   );
+    15 │ 
+  > 16 │ const ObjectReturn = () => (
+       │       ^^^^^^^^^^^^
+    17 │   // object
+    18 │   { a: <p>Hello</p> }
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function expression or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function expression for this component.
+  
+    14 14 │     );
+    15 15 │   
+    16    │ - const·ObjectReturn·=·()·=>·(
+       16 │ + const·ObjectReturn·=·function·()·{·return·(
+    17 17 │     // object
+    18 18 │     { a: <p>Hello</p> }
+    19    │ - );
+       19 │ + );·};
+    20 20 │   
+    21 21 │   const NewlineNoParen = () =>
+  
+
+```
+
+```
+invalidCommentAfterParen.jsx:21:7 lint/nursery/useReactFunctionComponentDefinition  FIXABLE  ━━━━━━━━━━
+
+  i The React component NewlineNoParen is defined as an arrow function.
+  
+    19 │ );
+    20 │ 
+  > 21 │ const NewlineNoParen = () =>
+       │       ^^^^^^^^^^^^^^
+    22 │   <p>Hello</p>;
+    23 │ 
+  
+  i Mixing component definition styles makes component declarations harder to scan.
+  
+  i Rewrite this component as a function expression or configure `namedComponents` to allow an arrow function.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+  i Unsafe fix: Use a function expression for this component.
+  
+    19 19 │   );
+    20 20 │   
+    21    │ - const·NewlineNoParen·=·()·=>
+    22    │ - ··<p>Hello</p>;
+       21 │ + const·NewlineNoParen·=·function·()·{·return·<p>Hello</p>;·};
+    23 22 │   
+  
+
+```
